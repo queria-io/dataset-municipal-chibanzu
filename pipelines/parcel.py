@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from io import BytesIO
 from pathlib import Path, PurePosixPath
-from urllib.request import urlopen
+from urllib.request import Request
 from zipfile import ZipFile
 
 import pyarrow as pa
@@ -16,6 +16,8 @@ import shapefile
 from shapely import make_valid
 from shapely.geometry import MultiPolygon, shape
 from shapely.ops import transform
+
+from shared.fetch import request
 
 
 @dataclass(frozen=True)
@@ -180,8 +182,11 @@ def write_staging(directory: Path) -> None:
     sources = []
     with pq.ParquetWriter(directory / "parcel.parquet", PARCEL_SCHEMA) as parcels:
         for source in SOURCES:
-            with urlopen(source.download_url, timeout=30) as response:
-                archive = response.read(MAX_ARCHIVE_BYTES + 1)
+            archive = request(
+                Request(source.download_url),
+                lambda response: response.read(MAX_ARCHIVE_BYTES + 1),
+                timeout=30,
+            )
             if len(archive) > MAX_ARCHIVE_BYTES:
                 raise ValueError(f"{source.title}: download exceeds size limit")
             digest = hashlib.sha256(archive).hexdigest()

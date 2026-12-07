@@ -6,7 +6,7 @@ dependencies = [
     "dbt-core>=1.11.2",
     "dbt-duckdb>=1.10.0",
     "duckdb==1.5.6",
-    "fdl-cli==0.19.0",
+    "fdl-cli==0.44.1",
     "pyarrow>=18",
     "pyproj>=3.7",
     "pyshp>=2.3.1,<3",

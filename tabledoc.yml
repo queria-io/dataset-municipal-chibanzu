@@ -1,10 +1,11 @@
+$schema: https://tabledoc.queria.io/schemas/dataset/v1.json
 name: municipal_chibanzu
 title: 自治体の地番図
 description: |-
   自治体が公開する地番図を共通の形式に整えたデータセットです。国立市と奈井江町の地番、町字、区画の形を収録しています。
 
   区画の形は各自治体の参考図に由来します。原典、基準日、利用条件、Queria による加工内容は main.source で確認できます。
-keywords:
+topics:
   - 地番図
   - 地番現況図
   - 地番
@@ -18,17 +19,21 @@ licenses:
   - CC-BY-4.0
 
 sources:
-  - title: 国立市 地番図の公開について
-    path: https://www.city.kunitachi.tokyo.jp/kurashi/zeikin/3/11887.html
-  - title: 奈井江町 地番図
-    path: https://www.harp.lg.jp/opendata/dataset/2277.html
+  - id: kunitachi
+    title: 国立市 地番図の公開について
+    url: https://www.city.kunitachi.tokyo.jp/kurashi/zeikin/3/11887.html
+  - id: naie
+    title: 奈井江町 地番図
+    url: https://www.harp.lg.jp/opendata/dataset/2277.html
 
 contributors:
-  - title: 国立市
-    path: https://www.city.kunitachi.tokyo.jp/
+  - id: kunitachi
+    title: 国立市
+    url: https://www.city.kunitachi.tokyo.jp/
     roles: [rightsHolder]
-  - title: 奈井江町
-    path: https://www.town.naie.hokkaido.jp/
+  - id: naie
+    title: 奈井江町
+    url: https://www.town.naie.hokkaido.jp/
     roles: [rightsHolder]
 
 schemas:
@@ -38,4 +43,3 @@ schemas:
 annotations:
   queria:
     themes: [housing_land]
-    cover: 🗺️

@@ -1,17 +1,16 @@
-schema: main
-name: source
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
 title: 地番図の出典
 description: |-
   1 行が取り込んだ自治体の地番図の 1 ファイルです。二次利用の際は自治体名、原典 URL、ライセンス、加工内容を表示し、利用規約を確認してください。
 primary_key: [source_id]
-fields:
+columns:
   - name: source_id
     title: 出典 ID
     description: main.parcel の source_id が参照する識別子
   - name: city_code
     title: 市区町村コード（5 桁）
     description: 検査数字を除いた全国地方公共団体コード
-    annotations: { queria: { semantic: { role: entity, name: city } } }
+    entity: city
   - name: municipality_name
     title: 市区町村名
   - name: title

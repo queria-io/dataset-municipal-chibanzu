@@ -1,12 +1,11 @@
-schema: main
-name: parcel
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
 title: 自治体地番図の区画
 description: |-
   1 行が自治体の地番図に載っている 1 区画です。区画の形は自治体の参考図に基づきます。利用時は source_id で main.source を参照し、原典と加工内容を確認してください。
 
   地番が重複することがあるため、行は source_id と source_row の組で識別します。
 primary_key: [source_id, source_row]
-fields:
+columns:
   - name: source_id
     title: 出典 ID
     description: main.source の source_id
@@ -16,7 +15,7 @@ fields:
   - name: city_code
     title: 市区町村コード（5 桁）
     description: 検査数字を除いた全国地方公共団体コード
-    annotations: { queria: { semantic: { role: entity, name: city } } }
+    entity: city
   - name: town_code
     title: 町字コード
     description: 自治体の原典が区画ごとに持つ町字コード。初版では奈井江町のみ収録
