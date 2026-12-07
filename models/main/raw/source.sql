@@ -14,6 +14,9 @@ select
     terms_url,
     processing,
     source_crs,
-    sha256
+    sha256,
+    distribution_page_url,
+    distribution_terms_url,
+    terms_asset_sha256
 from read_parquet('{{ stage_dir }}/source.parquet')
 order by city_code, source_id

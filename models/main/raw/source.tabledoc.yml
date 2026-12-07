@@ -1,7 +1,7 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
 title: 地番図の出典
 description: |-
-  1 行が取り込んだ自治体の地番図の 1 ファイルです。二次利用の際は自治体名、原典 URL、ライセンス、加工内容を表示し、利用規約を確認してください。
+  1 行が取り込んだ自治体の地番図の 1 ファイルです。二次利用の際は自治体名、原典 URL、ライセンス、加工内容を表示してください。国土交通省の試作データを使う場合は国土交通省の出典と加工も明示し、個別規約の併載が必要な場合は添付ファイルを併載してください。
 primary_key: [source_id]
 columns:
   - name: source_id
@@ -36,4 +36,13 @@ columns:
   - name: source_crs
     title: 原典の座標参照系
   - name: sha256
-    title: 原典ファイルの SHA-256
+    title: 取得した配布ファイルの SHA-256
+  - name: distribution_page_url
+    title: 共通仕様データの配布ページ URL
+    description: 国土交通省が共通仕様に変換した試作データを使用する場合の出典
+  - name: distribution_terms_url
+    title: 共通仕様データの利用規約 URL
+  - name: terms_asset_sha256
+    title: 併載する個別利用規約
+    description: 併載が必要な自治体の公式利用規約ファイルの SHA-256
+    asset: true

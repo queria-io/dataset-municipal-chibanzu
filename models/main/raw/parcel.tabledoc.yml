@@ -14,14 +14,14 @@ columns:
     description: 原典の対象レイヤー内で 1 から数えた行番号。原典の更新で変わることがあります
   - name: city_code
     title: 市区町村コード（5 桁）
-    description: 検査数字を除いた全国地方公共団体コード
+    description: 検査数字を除いた全国地方公共団体コード。政令指定都市は配布ファイルの区コード
     entity: city
   - name: town_code
     title: 町字コード
     description: 自治体の原典が区画ごとに持つ町字コード。初版では奈井江町のみ収録
   - name: town_name
     title: 町字名
-    description: 自治体の原典が区画ごとに持つ町字名
+    description: 自治体の町字名。国土交通省の試作データでは大字名と小字名を連結
   - name: chiban
     title: 地番
     description: 自治体の原典に記載された地番の文字列
