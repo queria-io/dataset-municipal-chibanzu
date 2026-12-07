@@ -1,0 +1,13 @@
+name: municipal_chibanzu
+version: "1.0.0"
+profile: municipal_chibanzu
+
+model-paths: [models]
+macro-paths: [macros, shared/macros]
+test-paths: [tests]
+clean-targets: [target, dbt_packages]
+
+models:
+  municipal_chibanzu:
+    +database: municipal_chibanzu
+    +materialized: table

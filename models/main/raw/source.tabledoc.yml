@@ -1,0 +1,39 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: 地番図の出典
+description: |-
+  1 行が取り込んだ自治体の地番図の 1 ファイルです。二次利用の際は自治体名、原典 URL、ライセンス、加工内容を表示し、利用規約を確認してください。
+primary_key: [source_id]
+columns:
+  - name: source_id
+    title: 出典 ID
+    description: main.parcel の source_id が参照する識別子
+  - name: city_code
+    title: 市区町村コード（5 桁）
+    description: 検査数字を除いた全国地方公共団体コード
+    entity: city
+  - name: municipality_name
+    title: 市区町村名
+  - name: title
+    title: 原典の名前
+  - name: page_url
+    title: 原典の案内ページ URL
+  - name: download_url
+    title: 原典のダウンロード URL
+  - name: reference_date
+    title: 基準日
+    description: 取り込んだ地番図が表す日付。対象ファイルの日付を確認できない場合は NULL
+  - name: fetched_at
+    title: 取得日時
+  - name: license_id
+    title: ライセンス識別子
+  - name: license_url
+    title: ライセンス URL
+  - name: terms_url
+    title: 利用規約 URL
+  - name: processing
+    title: 加工内容
+    description: 原典から公開テーブルを作るために Queria が行った変換
+  - name: source_crs
+    title: 原典の座標参照系
+  - name: sha256
+    title: 原典ファイルの SHA-256
