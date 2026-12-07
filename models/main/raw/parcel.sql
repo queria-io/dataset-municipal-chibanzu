@@ -1,4 +1,7 @@
 {% set stage_dir = env_var('MUNICIPAL_CHIBANZU_STAGE', 'data/staging') | replace("'", "''") %}
+{% if target.name == 'fdl' %}
+    {{ config(pre_hook="SET ducklake_target_file_size = '32 MiB'") }}
+{% endif %}
 
 select
     source_id,

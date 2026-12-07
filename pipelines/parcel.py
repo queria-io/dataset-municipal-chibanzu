@@ -2,10 +2,14 @@
 
 import hashlib
 import logging
-from dataclasses import dataclass
-from datetime import date, datetime, timezone
-from io import BytesIO
+import os
+import shutil
+from contextlib import ExitStack
+from datetime import datetime, timezone
+from http.client import IncompleteRead
+from itertools import islice
 from pathlib import Path, PurePosixPath
+from tempfile import TemporaryFile
 from urllib.request import Request
 from zipfile import ZipFile
 
@@ -17,60 +21,9 @@ from shapely import make_valid
 from shapely.geometry import MultiPolygon, shape
 from shapely.ops import transform
 
+from pipelines.sources import SOURCES, Source
 from shared.fetch import request
 
-
-@dataclass(frozen=True)
-class Source:
-    city_code: str
-    municipality_name: str
-    title: str
-    page_url: str
-    download_url: str
-    terms_url: str
-    reference_date: date | None
-    sha256: str
-    layer_name: str
-    source_epsg: int
-    town_field: str
-    chiban_field: str
-    town_code_field: str | None = None
-
-
-SOURCES = (
-    Source(
-        city_code="13215",
-        municipality_name="国立市",
-        title="国立市地番図",
-        page_url="https://www.city.kunitachi.tokyo.jp/kurashi/zeikin/3/11887.html",
-        download_url="https://www.opendata.metro.tokyo.lg.jp/kunitachi/132152_Chiban_Shape.zip",
-        terms_url="https://portal.data.metro.tokyo.lg.jp/terms/",
-        reference_date=date(2026, 1, 1),
-        sha256="e4df4f96a8a41bac101d0eb3297e59820ce88dd25430d3f35cec0ba69038b315",
-        layer_name="固定資産筆_評価分割解除",
-        source_epsg=6677,
-        town_field="大字コード",
-        chiban_field="表示文字列",
-    ),
-    Source(
-        city_code="01424",
-        municipality_name="奈井江町",
-        title="地番図〖奈井江町〗",
-        page_url="https://www.harp.lg.jp/opendata/dataset/2277.html",
-        download_url=(
-            "https://www.harp.lg.jp/opendata/dataset/2277/resource/9722/"
-            "%E5%9C%B0%E7%95%AA%E3%83%87%E3%83%BC%E3%82%BFR7.1.1.zip"
-        ),
-        terms_url="https://www.harp.lg.jp/opendata/terms.html",
-        reference_date=date(2025, 1, 1),
-        sha256="0cf0c7ff13ee9f416772e3a3303a005d5ea9f85907f0533446411262cc67e1fc",
-        layer_name="chibandata",
-        source_epsg=6680,
-        town_field="azastring",
-        chiban_field="chibanstri",
-        town_code_field="azacode",
-    ),
-)
 
 PARCEL_SCHEMA = pa.schema([
     ("source_id", pa.string()),
@@ -96,59 +49,80 @@ SOURCE_SCHEMA = pa.schema([
     ("processing", pa.string()),
     ("source_crs", pa.string()),
     ("sha256", pa.string()),
+    ("distribution_page_url", pa.string()),
+    ("distribution_terms_url", pa.string()),
+    ("terms_asset_sha256", pa.string()),
 ])
 LOGGER = logging.getLogger(__name__)
-MAX_ARCHIVE_BYTES = 32 * 1024 * 1024
-MAX_MEMBER_BYTES = 128 * 1024 * 1024
+MAX_ARCHIVE_BYTES = 192 * 1024 * 1024
+MAX_MEMBER_BYTES = 512 * 1024 * 1024
+CHUNK_BYTES = 1024 * 1024
+ROWS_PER_BATCH = 8192
 
 
-def read_member(archive: ZipFile, name: str) -> bytes:
+def checked_member(archive: ZipFile, name: str):
     member = archive.getinfo(name)
     if member.file_size > MAX_MEMBER_BYTES:
         raise ValueError(f"ZIP member exceeds size limit: {name}")
-    return archive.read(member)
+    return member
 
 
-def read_source(source: Source, archive_bytes: bytes) -> list[dict]:
-    with ZipFile(BytesIO(archive_bytes)) as archive:
+def open_member(archive, name, stack):
+    target = stack.enter_context(TemporaryFile())
+    with archive.open(checked_member(archive, name)) as member:
+        shutil.copyfileobj(member, target, CHUNK_BYTES)
+    target.seek(0)
+    return target
+
+
+def read_source(source: Source, archive_path: Path):
+    with ZipFile(archive_path, metadata_encoding="cp932") as archive, ExitStack() as stack:
         candidates = [
             name for name in archive.namelist()
-            if PurePosixPath(name).name == f"{source.layer_name}.shp"
+            if name.endswith(".shp")
+            and (source.layer_name is None or PurePosixPath(name).stem == source.layer_name)
         ]
         if len(candidates) != 1:
             raise ValueError(f"{source.title}: expected exactly one parcel layer")
         layer = candidates[0].removesuffix(".shp")
-        crs = CRS.from_wkt(read_member(archive, f"{layer}.prj").decode("utf-8-sig"))
+        crs = CRS.from_wkt(archive.read(checked_member(archive, f"{layer}.prj")).decode("utf-8-sig"))
         if crs.to_epsg() != source.source_epsg:
             raise ValueError(f"{source.title}: unexpected source CRS {crs.name}")
         project = Transformer.from_crs(crs, 4326, always_xy=True).transform
         with shapefile.Reader(
-            shp=BytesIO(read_member(archive, f"{layer}.shp")),
-            shx=BytesIO(read_member(archive, f"{layer}.shx")),
-            dbf=BytesIO(read_member(archive, f"{layer}.dbf")),
+            shp=open_member(archive, f"{layer}.shp", stack),
+            shx=open_member(archive, f"{layer}.shx", stack),
+            dbf=open_member(archive, f"{layer}.dbf", stack),
             encoding="cp932",
         ) as reader:
             if reader.shapeType != shapefile.POLYGON:
                 raise ValueError(f"{source.title}: expected a polygon shapefile")
             fields = [source.town_field, source.chiban_field]
-            if source.town_code_field:
-                fields.append(source.town_code_field)
-            rows = [
-                {
+            fields.extend(
+                field for field in (source.town_code_field, source.small_area_field, source.city_code_field)
+                if field
+            )
+            for record in reader.iterShapeRecords(fields=fields):
+                attributes = record.record
+                city_code = source.city_code
+                if source.city_code_field:
+                    city_code = clean_text(attributes[source.city_code_field])
+                    if city_code not in (source.city_code, *source.ward_codes):
+                        raise ValueError(f"{source.title}: unexpected administrative code {city_code!r}")
+                town_name = clean_text(attributes[source.town_field])
+                if source.small_area_field:
+                    small_area = clean_text(attributes[source.small_area_field])
+                    town_name = "".join(part for part in (town_name, small_area) if part) or None
+                yield {
                     "source_id": source.city_code,
                     "source_row": record.record.oid + 1,
-                    "city_code": source.city_code,
-                    "town_code": clean_text(record.record[source.town_code_field])
+                    "city_code": city_code,
+                    "town_code": clean_text(attributes[source.town_code_field])
                     if source.town_code_field else None,
-                    "town_name": clean_text(record.record[source.town_field]),
-                    "chiban": clean_text(record.record[source.chiban_field]),
+                    "town_name": town_name,
+                    "chiban": clean_text(attributes[source.chiban_field]),
                     "geometry_wkb": polygon_wkb(record.shape, project),
                 }
-                for record in reader.iterShapeRecords(fields=fields)
-            ]
-    if not rows:
-        raise ValueError(f"{source.title}: parcel layer contains no records")
-    return rows
 
 
 def clean_text(value: str | None) -> str | None:
@@ -165,39 +139,72 @@ def polygon_parts(geometry):
             yield from polygon_parts(part)
 
 
-def polygon_wkb(source_shape, project) -> bytes | None:
-    if source_shape.shapeType == shapefile.NULL:
-        return None
-    geometry = shape(source_shape.__geo_interface__)
+def valid_polygon(geometry):
     if not geometry.is_valid:
         geometry = make_valid(geometry)
     if geometry.geom_type not in {"Polygon", "MultiPolygon"}:
         geometry = MultiPolygon(list(polygon_parts(geometry)))
+    return geometry
+
+
+def polygon_wkb(source_shape, project) -> bytes | None:
+    if source_shape.shapeType == shapefile.NULL:
+        return None
+    geometry = valid_polygon(shape(source_shape.__geo_interface__))
     if geometry.is_empty:
         return None
-    return transform(project, geometry).wkb
+    geometry = valid_polygon(transform(project, geometry))
+    return None if geometry.is_empty else geometry.wkb
 
 
-def write_staging(directory: Path) -> None:
+def checked_archive(source: Source, directory: Path) -> tuple[Path, str]:
+    collection = os.getenv("MUNICIPAL_CHIBANZU_ARCHIVES")
+    archive = Path(collection) / f"{source.city_code}.zip" if collection else None
+    if archive is None or not archive.is_file():
+        archive = directory / f"{source.city_code}.zip"
+
+        def download(response):
+            size = 0
+            expected_size = response.headers.get("Content-Length")
+            with archive.open("wb") as target:
+                while chunk := response.read(CHUNK_BYTES):
+                    size += len(chunk)
+                    if size > MAX_ARCHIVE_BYTES:
+                        raise ValueError(f"{source.title}: download exceeds size limit")
+                    target.write(chunk)
+            if expected_size is not None and size < int(expected_size):
+                raise IncompleteRead(b"", int(expected_size) - size)
+
+        request(Request(source.download_url), download, timeout=30)
+    if archive.stat().st_size > MAX_ARCHIVE_BYTES:
+        raise ValueError(f"{source.title}: download exceeds size limit")
+    with archive.open("rb") as archive_file:
+        digest = hashlib.file_digest(archive_file, "sha256").hexdigest()
+    if digest != source.sha256:
+        raise ValueError(
+            f"{source.title}: archive changed (SHA-256: {digest}); "
+            "verify the reference date and update the source definition"
+        )
+    return archive, digest
+
+
+def write_staging(directory: Path, input_sources: tuple[Source, ...] = SOURCES) -> None:
     sources = []
     with pq.ParquetWriter(directory / "parcel.parquet", PARCEL_SCHEMA) as parcels:
-        for source in SOURCES:
-            archive = request(
-                Request(source.download_url),
-                lambda response: response.read(MAX_ARCHIVE_BYTES + 1),
-                timeout=30,
-            )
-            if len(archive) > MAX_ARCHIVE_BYTES:
-                raise ValueError(f"{source.title}: download exceeds size limit")
-            digest = hashlib.sha256(archive).hexdigest()
-            if digest != source.sha256:
-                raise ValueError(
-                    f"{source.title}: archive changed (SHA-256: {digest}); "
-                    "verify the reference date and update the source definition"
-                )
-            fetched_at = datetime.now(timezone.utc)
-            rows = read_source(source, archive)
-            parcels.write_table(pa.Table.from_pylist(rows, schema=PARCEL_SCHEMA))
+        for source in input_sources:
+            archive, digest = checked_archive(source, directory)
+            fetched_at = datetime.fromtimestamp(archive.stat().st_mtime, timezone.utc)
+            records = read_source(source, archive)
+            count = missing = 0
+            while rows := list(islice(records, ROWS_PER_BATCH)):
+                parcels.write_table(pa.Table.from_pylist(rows, schema=PARCEL_SCHEMA))
+                count += len(rows)
+                missing += sum(row["geometry_wkb"] is None for row in rows)
+            if not count:
+                raise ValueError(f"{source.title}: parcel layer contains no records")
+            processing = "筆ポリゴンを抽出し、自己交差等のある形状を修正して経緯度に変換。"
+            if source.distribution_page_url:
+                processing = "国土交通省が共通仕様に変換した試作データを、Queriaが加工して作成。大字名と小字名を連結。" + processing
             sources.append({
                 "source_id": source.city_code,
                 "city_code": source.city_code,
@@ -207,13 +214,15 @@ def write_staging(directory: Path) -> None:
                 "download_url": source.download_url,
                 "reference_date": source.reference_date,
                 "fetched_at": fetched_at,
-                "license_id": "CC-BY-4.0",
-                "license_url": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+                "license_id": source.license_id,
+                "license_url": source.license_url,
                 "terms_url": source.terms_url,
-                "processing": "筆ポリゴンを抽出し、自己交差等のある形状を修正して経緯度に変換。",
+                "processing": processing,
                 "source_crs": f"EPSG:{source.source_epsg}",
                 "sha256": digest,
+                "distribution_page_url": source.distribution_page_url,
+                "distribution_terms_url": source.distribution_terms_url,
+                "terms_asset_sha256": source.terms_asset_sha256,
             })
-            missing = sum(row["geometry_wkb"] is None for row in rows)
-            LOGGER.info("%s: %s 画地（形状なし %s）", source.municipality_name, len(rows), missing)
+            LOGGER.info("%s: %s 画地（形状なし %s）", source.municipality_name, count, missing)
     pq.write_table(pa.Table.from_pylist(sources, schema=SOURCE_SCHEMA), directory / "source.parquet")
