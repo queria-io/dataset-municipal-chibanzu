@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: parcel
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "(source_id, source_row)"
+    columns:
+      - name: source_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('source')
+                field: source_id
+      - name: source_row
+        data_tests: [not_null]
+      - name: city_code
+        data_tests: [not_null]
+  - name: source
+    columns:
+      - name: source_id
+        data_tests: [not_null, unique]
+      - name: city_code
+        data_tests: [not_null]
+      - name: page_url
+        data_tests: [not_null]
+      - name: license_id
+        data_tests: [not_null]

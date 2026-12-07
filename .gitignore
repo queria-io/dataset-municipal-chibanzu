@@ -1,0 +1,8 @@
+/.fdl/
+/.user.yml
+/.venv/
+/data/
+/dbt_packages/
+/logs/
+/target/
+__pycache__/
