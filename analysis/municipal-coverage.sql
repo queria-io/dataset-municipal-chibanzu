@@ -14,7 +14,9 @@
 --     connection.sql(Path("analysis/municipal-coverage.sql").read_text()).show()
 -- PY
 --
--- 両方の地図で町字と数値地番が一意に対応する任意座標の筆だけを数える。
+-- 両方の地図で町字と地番が一意に対応する任意座標の筆だけを数える。
+-- 地番は数字だけのもの（1-2）と、枝番がイ・ロで始まるもの（1-イ、1-ロ2）を照合する。
+-- 半角のｲ・ﾛは全角にそろえ、仮名と数字はそのまま残す。
 -- 法務省側の重複は全座標系で判定する。市の集計は出典IDで行い、
 -- 政令指定都市の地番照合には区のコードを使う。
 with municipal_keys as (
@@ -31,7 +33,7 @@ with municipal_keys as (
             'ケ'
         ) as town,
         replace(
-            translate(trim(chiban), '０１２３４５６７８９－　', '0123456789- '),
+            translate(trim(chiban), '０１２３４５６７８９－　ｲﾛ', '0123456789- イロ'),
             ' ',
             ''
         ) as lot,
@@ -64,7 +66,7 @@ official_keys as (
             'ケ'
         ) as town,
         replace(
-            translate(trim(chiban), '０１２３４５６７８９－　', '0123456789- '),
+            translate(trim(chiban), '０１２３４５６７８９－　ｲﾛ', '0123456789- イロ'),
             ' ',
             ''
         ) as lot,
@@ -97,7 +99,7 @@ area_coverage as (
               and m.municipal_rows = 1
               and m.municipal_shapes = 1
               and o.town <> ''
-              and regexp_full_match(o.lot, '[0-9]+(-[0-9]+)*')
+              and regexp_full_match(o.lot, '[0-9]+(-[0-9]+)*|[0-9]+-[イロ][0-9]*')
         ), 0)::bigint as matched_rows
     from municipal_areas a
     left join official_keys o using (city_code)
