@@ -19,6 +19,11 @@ def main() -> None:
         choices=("local", "fdl"),
         default="fdl" if os.getenv("FDL_WORKING") else "local",
     )
+    parser.add_argument(
+        "--select",
+        help="build only these dbt models (e.g. parcel_match) on the tables already in the catalog, "
+        "without fetching the sources again",
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s", force=True)
 
@@ -26,10 +31,12 @@ def main() -> None:
         Path("data").mkdir(exist_ok=True)
 
     with TemporaryDirectory(prefix="municipal-chibanzu-") as directory:
-        write_staging(Path(directory))
+        if not args.select:
+            write_staging(Path(directory))
         os.environ["MUNICIPAL_CHIBANZU_STAGE"] = directory
         dbt = dbtRunner()
-        for command in (["build"], ["docs", "generate"]):
+        build = ["build", "--select", args.select] if args.select else ["build"]
+        for command in (build, ["docs", "generate"]):
             result = dbt.invoke([*command, "--target", args.target])
             if not result.success:
                 raise SystemExit(f"dbt {' '.join(command)} failed")
