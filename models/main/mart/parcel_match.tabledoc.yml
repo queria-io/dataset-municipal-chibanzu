@@ -3,7 +3,7 @@ title: 法務省の任意座標の筆と自治体地番図の区画の対応
 description: |-
   1 行が、法務省の登記所備付地図（Queria の geospatial.chizu.parcel）で任意座標系の 1 筆と、それに対応する自治体の地番図の 1 区画です。任意座標系の筆はおおよその位置しか持たないため、自治体の地番図の区画の形を参考の位置として引けるようにしています。
 
-  形（geometry）は自治体が作った地番の参考図の区画の形で、法務省の地図の形ではありません。境界や権利関係の確認には登記所の資料を使ってください。利用時は source_id で main.source を参照し、自治体の原典・ライセンス・加工内容を表示してください。法務省の原典は official_source_url です。
+  形（geometry）は自治体が作った地番の参考図の区画の形で、法務省の地図の形ではありません。境界や権利関係の確認には登記所の資料を使ってください。自治体の原典の案内ページは municipal_source_url、法務省の原典は official_source_url です。利用時は source_id で main.source を参照し、自治体の原典・ライセンス・加工内容を表示してください。
 
   対応は、町字と地番が両方の地図でそれぞれ 1 件だけのとき、自治体側の区画に形があるときに限ります。法務省側の重複は公共座標の筆も含めて数えます。政令指定都市は区のコードで照合します。町字は先頭の「大字」を除き、全角数字・空白・「ヶ」をそろえます。地番は数字だけのもの（1-2）と、枝番が「イ」「ロ」で始まるもの（4366-イ、5117-ロ1）を照合し、半角の「ｲ」「ﾛ」は全角にそろえます。
 primary_key: [file, fude_id]
@@ -39,6 +39,9 @@ columns:
   - name: source_id
     title: 自治体地番図の出典 ID
     description: main.source の source_id
+  - name: municipal_source_url
+    title: 自治体地番図の出典の URL
+    description: main.source の page_url（原典の案内ページ）
   - name: source_row
     title: 自治体地番図の行番号
     description: main.parcel の source_row。source_id と組で自治体地番図の 1 区画を指します

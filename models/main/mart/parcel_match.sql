@@ -27,6 +27,7 @@ select
     o.chiban,
     case when regexp_full_match(o.lot, '[0-9]+(-[0-9]+)*') then '数字' else 'イロ' end as chiban_form,
     m.source_id,
+    ms.page_url as municipal_source_url,
     m.source_row,
     m.town_name as municipal_town_name,
     m.chiban as municipal_chiban,
@@ -37,6 +38,7 @@ from {{ ref('stg_chizu_parcel') }} as o
 join official_keys using (city_code, town, lot)
 join municipal_keys as k using (city_code, town, lot)
 join {{ ref('stg_municipal_parcel') }} as m using (source_id, city_code, town, lot)
+join {{ ref('stg_municipal_source') }} as ms using (source_id)
 left join {{ ref('stg_chizu_source_file') }} as f on f.sha256 = o.source_sha256
 where o.crs = '任意座標系'
   and o.town <> ''
