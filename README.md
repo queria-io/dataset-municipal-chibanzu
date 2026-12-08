@@ -57,6 +57,8 @@ uv sync --locked
 uv run --locked python main.py --target local
 ```
 
+`--select parcel_match` を付けると、原典を取り直さずに、カタログにある `main.parcel` から照合のテーブルだけを作り直します（公開は `scripts/build.sh python main.py --select parcel_match`）。
+
 照合のSQLのテストは `uv run --locked pytest tests/python` で実行します。
 
 ビルドとテストが通ると、`data/municipal_chibanzu.duckdb` に2テーブルができます。配布ZIPの内容が変わった場合はビルドを停止します。新しいZIPの基準日、座標系、列とライセンスを確認し、`pipelines/sources.py` の原典設定を更新してください。
