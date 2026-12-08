@@ -23,10 +23,23 @@ municipal_chibanzu:
             OVERRIDE_DATA_PATH: true
             META_TYPE: "'sqlite'"
             DATA_INLINING_ROW_LIMIT: 0
+        # 照合に使う Queria の公開データセット。読むだけ
+        - path: "ducklake:https://data.queria.io/datasets/queria/geospatial/metadata.db"
+          alias: geospatial
+          is_ducklake: true
+          read_only: true
     local:
       type: duckdb
       path: data/municipal_chibanzu.duckdb
       schema: main
       threads: 1
       extensions:
+        - httpfs
+        - ducklake
         - spatial
+      attach:
+        # 照合に使う Queria の公開データセット。読むだけ
+        - path: "ducklake:https://data.queria.io/datasets/queria/geospatial/metadata.db"
+          alias: geospatial
+          is_ducklake: true
+          read_only: true

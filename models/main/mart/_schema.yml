@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: parcel_match
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "(file, fude_id)"
+      - unique:
+          arguments:
+            column_name: "(source_id, source_row)"
+    columns:
+      - name: file
+        data_tests: [not_null]
+      - name: fude_id
+        data_tests: [not_null]
+      - name: geometry
+        data_tests: [not_null]
+      - name: official_source_url
+        data_tests: [not_null]

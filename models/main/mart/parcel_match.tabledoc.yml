@@ -1,0 +1,59 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: 法務省の任意座標の筆と自治体地番図の区画の対応
+description: |-
+  1 行が、法務省の登記所備付地図（Queria の geospatial.chizu.parcel）で任意座標系の 1 筆と、それに対応する自治体の地番図の 1 区画です。任意座標系の筆はおおよその位置しか持たないため、自治体の地番図の区画の形を参考の位置として引けるようにしています。
+
+  形（geometry）は自治体が作った地番の参考図の区画の形で、法務省の地図の形ではありません。境界や権利関係の確認には登記所の資料を使ってください。利用時は source_id で main.source を参照し、自治体の原典・ライセンス・加工内容を表示してください。法務省の原典は official_source_url です。
+
+  対応は、町字と地番が両方の地図でそれぞれ 1 件だけのとき、自治体側の区画に形があるときに限ります。法務省側の重複は公共座標の筆も含めて数えます。政令指定都市は区のコードで照合します。町字は先頭の「大字」を除き、全角数字・空白・「ヶ」をそろえます。地番は数字だけのもの（1-2）と、枝番が「イ」「ロ」で始まるもの（4366-イ、5117-ロ1）を照合し、半角の「ｲ」「ﾛ」は全角にそろえます。
+primary_key: [file, fude_id]
+columns:
+  - name: file
+    title: 法務省の地図の XML ファイル名
+    description: geospatial.chizu.parcel の file
+  - name: fude_id
+    title: 筆 ID
+    description: geospatial.chizu.parcel の fude_id。file と組で 1 筆を指します
+  - name: city_code
+    title: 市区町村コード（5 桁）
+    description: 検査数字を除いた全国地方公共団体コード。政令指定都市は区のコード
+    entity: city
+  - name: oaza
+    title: 大字名
+    description: 法務省の地図の値
+  - name: chome
+    title: 丁目名
+    description: 法務省の地図の値
+  - name: koaza
+    title: 小字名
+    description: 法務省の地図の値
+  - name: yobi
+    title: 予備名
+    description: 法務省の地図の値
+  - name: chiban
+    title: 地番
+    description: 法務省の地図の値
+  - name: chiban_form
+    title: 地番の形
+    description: 照合した地番の形。「数字」は数字とハイフンだけ、「イロ」は枝番が「イ」か「ロ」で始まるもの
+  - name: source_id
+    title: 自治体地番図の出典 ID
+    description: main.source の source_id
+  - name: source_row
+    title: 自治体地番図の行番号
+    description: main.parcel の source_row。source_id と組で自治体地番図の 1 区画を指します
+  - name: municipal_town_name
+    title: 自治体地番図の町字名
+    description: main.parcel の town_name
+  - name: municipal_chiban
+    title: 自治体地番図の地番
+    description: main.parcel の chiban
+  - name: geometry
+    title: 自治体地番図の区画の形
+    description: main.parcel の geometry（WGS 84、経度・緯度の順）。自治体の参考図の形です
+  - name: official_source_sha256
+    title: 法務省の原典の SHA-256
+    description: geospatial.chizu.parcel の source_sha256。geospatial.chizu.source_file の sha256 を指します
+  - name: official_source_url
+    title: 法務省の原典の URL
+    description: geospatial.chizu.source_file の url
