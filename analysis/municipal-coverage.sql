@@ -55,7 +55,7 @@ official_keys as (
         replace(
             replace(
                 translate(
-                    regexp_replace(concat(oaza, chome, koaza, yobi), '^大字', ''),
+                    regexp_replace(concat(larger_section_town, chome, small_administrative_unit, spare), '^大字', ''),
                     '０１２３４５６７８９　',
                     '0123456789 '
                 ),
@@ -66,14 +66,14 @@ official_keys as (
             'ケ'
         ) as town,
         replace(
-            translate(trim(chiban), '０１２３４５６７８９－　ｲﾛ', '0123456789- イロ'),
+            translate(trim(land_number), '０１２３４５６７８９－　ｲﾛ', '0123456789- イロ'),
             ' ',
             ''
         ) as lot,
         count(*) as official_rows,
         count(geometry) as public_rows,
-        count(*) filter (where crs = '任意座標系') as arbitrary_rows
-    from geospatial.chizu.parcel
+        count(*) filter (where coordinate_system = '任意座標系') as arbitrary_rows
+    from geospatial.cadastral_maps.parcels
     -- 全国の筆テーブルから対象自治体・区だけを読む。
     where city_code in (
         '01395', '01424', '11222', '13215', '22211',
