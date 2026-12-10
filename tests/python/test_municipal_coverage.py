@@ -10,22 +10,23 @@ SQUARE = "POLYGON((0 0, 1 0, 1 1, 0 1, 0 0))"
 
 
 def coverage(municipal: list[tuple], official: list[tuple]) -> dict[str, tuple[int, int]]:
-    """municipal: (source_id, city_code, town, chiban, has_shape); official: (city_code, oaza, chiban, crs)."""
+    """municipal: (source_id, city_code, town, chiban, has_shape); official: (city_code, larger_section_town, land_number, coordinate_system)."""
     con = duckdb.connect()
     con.execute("ATTACH ':memory:' AS municipal_chibanzu")
     con.execute("ATTACH ':memory:' AS geospatial")
-    con.execute("CREATE SCHEMA geospatial.chizu")
+    con.execute("CREATE SCHEMA geospatial.cadastral_maps")
     con.execute("CREATE TABLE municipal_chibanzu.main.source"
                 " (source_id VARCHAR, city_code VARCHAR, municipality_name VARCHAR, reference_date DATE)")
     con.execute("CREATE TABLE municipal_chibanzu.main.parcel"
                 " (source_id VARCHAR, city_code VARCHAR, town_name VARCHAR, chiban VARCHAR, geometry VARCHAR)")
-    con.execute("CREATE TABLE geospatial.chizu.parcel (city_code VARCHAR, oaza VARCHAR, chome VARCHAR,"
-                " koaza VARCHAR, yobi VARCHAR, chiban VARCHAR, crs VARCHAR, geometry VARCHAR)")
+    con.execute("CREATE TABLE geospatial.cadastral_maps.parcels (city_code VARCHAR,"
+                " larger_section_town VARCHAR, chome VARCHAR, small_administrative_unit VARCHAR, spare VARCHAR,"
+                " land_number VARCHAR, coordinate_system VARCHAR, geometry VARCHAR)")
     con.executemany("INSERT INTO municipal_chibanzu.main.source VALUES (?, ?, ?, NULL)",
                     [("13215", "13215", "国立市"), ("26100", "26100", "京都市")])
     con.executemany("INSERT INTO municipal_chibanzu.main.parcel VALUES (?, ?, ?, ?, ?)",
                     [(s, c, t, l, SQUARE if shape else None) for s, c, t, l, shape in municipal])
-    con.executemany("INSERT INTO geospatial.chizu.parcel VALUES (?, ?, '', '', '', ?, ?, NULL)", official)
+    con.executemany("INSERT INTO geospatial.cadastral_maps.parcels VALUES (?, ?, '', '', '', ?, ?, NULL)", official)
     rows = con.execute(SQL).fetchall()
     return {name: (arbitrary, matched) for _, name, _, _, _, _, arbitrary, matched, _, _ in rows}
 

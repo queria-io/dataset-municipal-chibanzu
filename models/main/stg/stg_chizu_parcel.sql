@@ -5,16 +5,16 @@
 
 select
     file,
-    fude_id,
+    parcel_id as fude_id,
     city_code,
-    oaza,
+    larger_section_town as oaza,
     chome,
-    koaza,
-    yobi,
-    chiban,
-    crs,
+    small_administrative_unit as koaza,
+    spare as yobi,
+    land_number as chiban,
+    coordinate_system as crs,
     source_sha256,
-    {{ town_key('concat(oaza, chome, koaza, yobi)') }} as town,
-    {{ lot_key('chiban') }} as lot
-from geospatial.chizu.parcel
+    {{ town_key('concat(larger_section_town, chome, small_administrative_unit, spare)') }} as town,
+    {{ lot_key('land_number') }} as lot
+from geospatial.cadastral_maps.parcels
 where city_code in (select distinct city_code from {{ ref('parcel') }})

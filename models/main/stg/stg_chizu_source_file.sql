@@ -2,5 +2,5 @@
 
 -- 法務省の登記所備付地図の原典ファイル（Queria の geospatial）
 
-select sha256, url
-from geospatial.chizu.source_file
+select sha256, source_url as url
+from geospatial.cadastral_maps.source_files

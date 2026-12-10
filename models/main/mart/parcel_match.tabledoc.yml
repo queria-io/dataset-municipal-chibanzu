@@ -1,7 +1,7 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
 title: 法務省の任意座標の筆と自治体地番図の区画の対応
 description: |-
-  1 行が、法務省の登記所備付地図（Queria の geospatial.chizu.parcel）で任意座標系の 1 筆と、それに対応する自治体の地番図の 1 区画です。任意座標系の筆はおおよその位置しか持たないため、自治体の地番図の区画の形を参考の位置として引けるようにしています。
+  1 行が、法務省の登記所備付地図（Queria の geospatial.cadastral_maps.parcels）で任意座標系の 1 筆と、それに対応する自治体の地番図の 1 区画です。任意座標系の筆はおおよその位置しか持たないため、自治体の地番図の区画の形を参考の位置として引けるようにしています。
 
   形（geometry）は自治体が作った地番の参考図の区画の形で、法務省の地図の形ではありません。境界や権利関係の確認には登記所の資料を使ってください。自治体の原典の案内ページは municipal_source_url、法務省の原典は official_source_url です。利用時は source_id で main.source を参照し、自治体の原典・ライセンス・加工内容を表示してください。
 
@@ -10,10 +10,10 @@ primary_key: [file, fude_id]
 columns:
   - name: file
     title: 法務省の地図の XML ファイル名
-    description: geospatial.chizu.parcel の file
+    description: geospatial.cadastral_maps.parcels の file
   - name: fude_id
     title: 筆 ID
-    description: geospatial.chizu.parcel の fude_id。file と組で 1 筆を指します
+    description: geospatial.cadastral_maps.parcels の parcel_id。file と組で 1 筆を指します
   - name: city_code
     title: 市区町村コード（5 桁）
     description: 検査数字を除いた全国地方公共団体コード。政令指定都市は区のコード
@@ -56,7 +56,7 @@ columns:
     description: main.parcel の geometry（WGS 84、経度・緯度の順）。自治体の参考図の形です
   - name: official_source_sha256
     title: 法務省の原典の SHA-256
-    description: geospatial.chizu.parcel の source_sha256。geospatial.chizu.source_file の sha256 を指します
+    description: geospatial.cadastral_maps.parcels の source_sha256。geospatial.cadastral_maps.source_files の sha256 を指します
   - name: official_source_url
     title: 法務省の原典の URL
-    description: geospatial.chizu.source_file の url
+    description: geospatial.cadastral_maps.source_files の source_url
