@@ -27,7 +27,7 @@ from shared.fetch import request
 
 PARCEL_SCHEMA = pa.schema([
     ("source_id", pa.string()),
-    ("source_row", pa.uint64()),
+    ("source_row", pa.int64()),
     ("city_code", pa.string()),
     ("town_code", pa.string()),
     ("town_name", pa.string()),
