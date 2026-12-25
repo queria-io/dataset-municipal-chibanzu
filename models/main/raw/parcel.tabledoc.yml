@@ -1,5 +1,7 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 自治体地番図の区画
+title:
+  ja: 自治体地番図の区画
+  en: Parcels on municipal parcel number maps
 description: |-
   1 行が自治体の地番図に載っている 1 区画です。区画の形は自治体の参考図に基づきます。利用時は source_id で main.source を参照し、原典と加工内容を確認してください。
 
