@@ -7,24 +7,52 @@ description: |-
 primary_key: [source_id, source_row]
 columns:
   - name: source_id
-    title: 出典 ID
-    description: main.source の source_id
+    title:
+      ja: 出典 ID
+      en: Source ID
+    description:
+      ja: main.source の source_id
+      en: source_id of main.source
   - name: source_row
-    title: 原典の行番号
-    description: 原典の対象レイヤー内で 1 から数えた行番号。原典の更新で変わることがあります
+    title:
+      ja: 原典の行番号
+      en: Row number in the source file
+    description:
+      ja: 原典の対象レイヤー内で 1 から数えた行番号。原典の更新で変わることがあります
+      en: Row number counted from 1 within the target layer of the original source. May change when the original source is updated
   - name: city_code
-    title: 市区町村コード（5 桁）
-    description: 検査数字を除いた全国地方公共団体コード。政令指定都市は配布ファイルの区コード
+    title:
+      ja: 市区町村コード（5 桁）
+      en: Municipality code (5 digits)
+    description:
+      ja: 検査数字を除いた全国地方公共団体コード。政令指定都市は配布ファイルの区コード
+      en: Local government code without the check digit. For ordinance-designated cities, the ward code of the distributed file
     entity: city
   - name: town_code
-    title: 町字コード
-    description: 自治体の原典が区画ごとに持つ町字コード。初版では奈井江町のみ収録
+    title:
+      ja: 町字コード
+      en: Town or aza code
+    description:
+      ja: 自治体の原典が区画ごとに持つ町字コード。初版では奈井江町のみ収録
+      en: Town or aza code that the local government's original source holds for each section. The first version includes it for 奈井江町 only
   - name: town_name
-    title: 町字名
-    description: 自治体の町字名。国土交通省の試作データでは大字名と小字名を連結
+    title:
+      ja: 町字名
+      en: Town or aza name
+    description:
+      ja: 自治体の町字名。国土交通省の試作データでは大字名と小字名を連結
+      en: Town or aza name of the local government. In the Ministry of Land, Infrastructure, Transport and Tourism prototype data, the oaza name and koaza name are concatenated
   - name: chiban
-    title: 地番
-    description: 自治体の原典に記載された地番の文字列
+    title:
+      ja: 地番
+      en: Lot number
+    description:
+      ja: 自治体の原典に記載された地番の文字列
+      en: Lot number string as written in the local government's original source
   - name: geometry
-    title: 区画の形
-    description: 原典から変換した区画の形（WGS 84、経度・緯度の順）
+    title:
+      ja: 区画の形
+      en: Block shape
+    description:
+      ja: 原典から変換した区画の形（WGS 84、経度・緯度の順）
+      en: Shape of the section converted from the original source (WGS 84, in longitude, latitude order)

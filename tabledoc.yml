@@ -49,6 +49,7 @@ contributors:
     url: https://www.town.naie.hokkaido.jp/
     roles: [rightsHolder]
 
+spatial_coverage: [JP]
 schemas:
   - name: main
     title: 地番図
