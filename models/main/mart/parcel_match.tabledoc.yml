@@ -9,54 +9,122 @@ description: |-
 primary_key: [file, fude_id]
 columns:
   - name: file
-    title: 法務省の地図の XML ファイル名
-    description: geospatial.cadastral_maps.parcels の file
+    title:
+      ja: 法務省の地図の XML ファイル名
+      en: Name of the Ministry of Justice map XML file
+    description:
+      ja: geospatial.cadastral_maps.parcels の file
+      en: file of geospatial.cadastral_maps.parcels
   - name: fude_id
-    title: 筆 ID
-    description: geospatial.cadastral_maps.parcels の parcel_id。file と組で 1 筆を指します
+    title:
+      ja: 筆 ID
+      en: Parcel ID
+    description:
+      ja: geospatial.cadastral_maps.parcels の parcel_id。file と組で 1 筆を指します
+      en: parcel_id of geospatial.cadastral_maps.parcels. Identifies a single parcel in combination with file
   - name: city_code
-    title: 市区町村コード（5 桁）
-    description: 検査数字を除いた全国地方公共団体コード。政令指定都市は区のコード
+    title:
+      ja: 市区町村コード（5 桁）
+      en: Municipality code (5 digits)
+    description:
+      ja: 検査数字を除いた全国地方公共団体コード。政令指定都市は区のコード
+      en: Local government code without the check digit. For ordinance-designated cities, the code of the ward
     entity: city
   - name: oaza
-    title: 大字名
-    description: 法務省の地図の値
+    title:
+      ja: 大字名
+      en: Oaza name
+    description:
+      ja: 法務省の地図の値
+      en: Value from the Ministry of Justice map
   - name: chome
-    title: 丁目名
-    description: 法務省の地図の値
+    title:
+      ja: 丁目名
+      en: Chome name
+    description:
+      ja: 法務省の地図の値
+      en: Value from the Ministry of Justice map
   - name: koaza
-    title: 小字名
-    description: 法務省の地図の値
+    title:
+      ja: 小字名
+      en: Koaza name
+    description:
+      ja: 法務省の地図の値
+      en: Value from the Ministry of Justice map
   - name: yobi
-    title: 予備名
-    description: 法務省の地図の値
+    title:
+      ja: 予備名
+      en: Spare name
+    description:
+      ja: 法務省の地図の値
+      en: Value from the Ministry of Justice map
   - name: chiban
-    title: 地番
-    description: 法務省の地図の値
+    title:
+      ja: 地番
+      en: Lot number
+    description:
+      ja: 法務省の地図の値
+      en: Value from the Ministry of Justice map
   - name: chiban_form
-    title: 地番の形
-    description: 照合した地番の形。「数字」は数字とハイフンだけ、「イロ」は枝番が「イ」か「ロ」で始まるもの
+    title:
+      ja: 地番の形
+      en: Lot number format
+    description:
+      ja: 照合した地番の形。「数字」は数字とハイフンだけ、「イロ」は枝番が「イ」か「ロ」で始まるもの
+      en: Form of the matched lot number. "数字" is digits and hyphens only, and "イロ" is one whose branch number starts with "イ" or "ロ"
   - name: source_id
-    title: 自治体地番図の出典 ID
-    description: main.source の source_id
+    title:
+      ja: 自治体地番図の出典 ID
+      en: Source ID of the municipal lot number map
+    description:
+      ja: main.source の source_id
+      en: source_id of main.source
   - name: municipal_source_url
-    title: 自治体地番図の出典の URL
-    description: main.source の page_url（原典の案内ページ）
+    title:
+      ja: 自治体地番図の出典の URL
+      en: Source URL of the municipal lot number map
+    description:
+      ja: main.source の page_url（原典の案内ページ）
+      en: page_url of main.source (information page of the original source)
   - name: source_row
-    title: 自治体地番図の行番号
-    description: main.parcel の source_row。source_id と組で自治体地番図の 1 区画を指します
+    title:
+      ja: 自治体地番図の行番号
+      en: Row number in the municipal lot number map
+    description:
+      ja: main.parcel の source_row。source_id と組で自治体地番図の 1 区画を指します
+      en: source_row of main.parcel. Identifies a single section of the municipal lot number map in combination with source_id
   - name: municipal_town_name
-    title: 自治体地番図の町字名
-    description: main.parcel の town_name
+    title:
+      ja: 自治体地番図の町字名
+      en: Town or aza name in the municipal lot number map
+    description:
+      ja: main.parcel の town_name
+      en: town_name of main.parcel
   - name: municipal_chiban
-    title: 自治体地番図の地番
-    description: main.parcel の chiban
+    title:
+      ja: 自治体地番図の地番
+      en: Lot number in the municipal lot number map
+    description:
+      ja: main.parcel の chiban
+      en: chiban of main.parcel
   - name: geometry
-    title: 自治体地番図の区画の形
-    description: main.parcel の geometry（WGS 84、経度・緯度の順）。自治体の参考図の形です
+    title:
+      ja: 自治体地番図の区画の形
+      en: Parcel shape in the municipal lot number map
+    description:
+      ja: main.parcel の geometry（WGS 84、経度・緯度の順）。自治体の参考図の形です
+      en: geometry of main.parcel (WGS 84, in longitude, latitude order). This is the shape in the local government's reference map
   - name: official_source_sha256
-    title: 法務省の原典の SHA-256
-    description: geospatial.cadastral_maps.parcels の source_sha256。geospatial.cadastral_maps.source_files の sha256 を指します
+    title:
+      ja: 法務省の原典の SHA-256
+      en: SHA-256 of the Ministry of Justice source file
+    description:
+      ja: geospatial.cadastral_maps.parcels の source_sha256。geospatial.cadastral_maps.source_files の sha256 を指します
+      en: source_sha256 of geospatial.cadastral_maps.parcels. Refers to sha256 of geospatial.cadastral_maps.source_files
   - name: official_source_url
-    title: 法務省の原典の URL
-    description: geospatial.cadastral_maps.source_files の source_url
+    title:
+      ja: 法務省の原典の URL
+      en: URL of the Ministry of Justice source file
+    description:
+      ja: geospatial.cadastral_maps.source_files の source_url
+      en: source_url of geospatial.cadastral_maps.source_files

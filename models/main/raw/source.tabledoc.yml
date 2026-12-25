@@ -5,44 +5,90 @@ description: |-
 primary_key: [source_id]
 columns:
   - name: source_id
-    title: 出典 ID
-    description: main.parcel の source_id が参照する識別子
+    title:
+      ja: 出典 ID
+      en: Source ID
+    description:
+      ja: main.parcel の source_id が参照する識別子
+      en: Identifier referenced by source_id of main.parcel
   - name: city_code
-    title: 市区町村コード（5 桁）
-    description: 検査数字を除いた全国地方公共団体コード
+    title:
+      ja: 市区町村コード（5 桁）
+      en: Municipality code (5 digits)
+    description:
+      ja: 検査数字を除いた全国地方公共団体コード
+      en: Local government code without the check digit
     entity: city
   - name: municipality_name
-    title: 市区町村名
+    title:
+      ja: 市区町村名
+      en: Municipality name
   - name: title
-    title: 原典の名前
+    title:
+      ja: 原典の名前
+      en: Source name
   - name: page_url
-    title: 原典の案内ページ URL
+    title:
+      ja: 原典の案内ページ URL
+      en: Source information page URL
   - name: download_url
-    title: 原典のダウンロード URL
+    title:
+      ja: 原典のダウンロード URL
+      en: Source download URL
   - name: reference_date
-    title: 基準日
-    description: 取り込んだ地番図が表す日付。対象ファイルの日付を確認できない場合は NULL
+    title:
+      ja: 基準日
+      en: Reference date
+    description:
+      ja: 取り込んだ地番図が表す日付。対象ファイルの日付を確認できない場合は NULL
+      en: Date represented by the imported lot number map. NULL when the date of the target file cannot be confirmed
   - name: fetched_at
-    title: 取得日時
+    title:
+      ja: 取得日時
+      en: Retrieval date and time
   - name: license_id
-    title: ライセンス識別子
+    title:
+      ja: ライセンス識別子
+      en: License identifier
   - name: license_url
-    title: ライセンス URL
+    title:
+      ja: ライセンス URL
+      en: License URL
   - name: terms_url
-    title: 利用規約 URL
+    title:
+      ja: 利用規約 URL
+      en: Terms of use URL
   - name: processing
-    title: 加工内容
-    description: 原典から公開テーブルを作るために Queria が行った変換
+    title:
+      ja: 加工内容
+      en: Processing applied
+    description:
+      ja: 原典から公開テーブルを作るために Queria が行った変換
+      en: Conversions Queria applied to create the public tables from the original source
   - name: source_crs
-    title: 原典の座標参照系
+    title:
+      ja: 原典の座標参照系
+      en: Coordinate reference system of the source
   - name: sha256
-    title: 取得した配布ファイルの SHA-256
+    title:
+      ja: 取得した配布ファイルの SHA-256
+      en: SHA-256 of the retrieved distribution file
   - name: distribution_page_url
-    title: 共通仕様データの配布ページ URL
-    description: 国土交通省が共通仕様に変換した試作データを使用する場合の出典
+    title:
+      ja: 共通仕様データの配布ページ URL
+      en: URL of the common specification data distribution page
+    description:
+      ja: 国土交通省が共通仕様に変換した試作データを使用する場合の出典
+      en: Source citation when using prototype data that the Ministry of Land, Infrastructure, Transport and Tourism converted to the common specification
   - name: distribution_terms_url
-    title: 共通仕様データの利用規約 URL
+    title:
+      ja: 共通仕様データの利用規約 URL
+      en: URL of the common specification data terms of use
   - name: terms_asset_sha256
-    title: 併載する個別利用規約
-    description: 併載が必要な自治体の公式利用規約ファイルの SHA-256
+    title:
+      ja: 併載する個別利用規約
+      en: Accompanying individual terms of use
+    description:
+      ja: 併載が必要な自治体の公式利用規約ファイルの SHA-256
+      en: SHA-256 of the local government's official terms of use file that must be distributed with the data
     asset: true
