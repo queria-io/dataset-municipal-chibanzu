@@ -232,7 +232,7 @@ requires-dist = [
     { name = "dbt-core", specifier = ">=1.11.2" },
     { name = "dbt-duckdb", specifier = ">=1.10.0" },
     { name = "duckdb", specifier = "==1.5.6" },
-    { name = "fdl-cli", specifier = "==0.44.1" },
+    { name = "fdl-cli", specifier = ">=0.44.1" },
     { name = "pyarrow", specifier = ">=18" },
     { name = "pyproj", specifier = ">=3.7" },
     { name = "pyshp", specifier = ">=2.3.1,<3" },
