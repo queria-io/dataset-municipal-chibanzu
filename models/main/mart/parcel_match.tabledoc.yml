@@ -1,5 +1,7 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 法務省の任意座標の筆と自治体地番図の区画の対応
+title:
+  ja: 法務省の任意座標の筆と自治体地番図の区画の対応
+  en: Matches between Ministry of Justice parcels in arbitrary coordinates and municipal map parcels
 description: |-
   1 行が、法務省の登記所備付地図（Queria の geospatial.cadastral_maps.parcels）で任意座標系の 1 筆と、それに対応する自治体の地番図の 1 区画です。任意座標系の筆はおおよその位置しか持たないため、自治体の地番図の区画の形を参考の位置として引けるようにしています。
 

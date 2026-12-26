@@ -1,6 +1,8 @@
 $schema: https://tabledoc.queria.io/schemas/dataset/v1.json
 name: municipal_chibanzu
-title: 自治体の地番図
+title:
+  ja: 自治体の地番図
+  en: Municipal parcel number maps
 description: |-
   自治体が公開した地番図を共通の形式に整えたデータセットです。国立市・奈井江町の直接配布と、京都市など10自治体分の国土交通省「土地境界データ（地番現況図）」試作を収録します。
 
@@ -52,7 +54,9 @@ contributors:
 spatial_coverage: [JP]
 schemas:
   - name: main
-    title: 地番図
+    title:
+      ja: 地番図
+      en: Parcel number maps
 
 annotations:
   queria:
