@@ -27,6 +27,8 @@ class Source:
     distribution_page_url: str | None = None
     distribution_terms_url: str | None = None
     terms_asset_sha256: str | None = None
+    published_rows: int | None = None
+    """配布が終わった原典の画地数。指定すると、配布ファイルの代わりに公開中の表から引き継ぐ。"""
 
 
 SOURCES = (
@@ -61,6 +63,7 @@ SOURCES = (
         town_field="azastring",
         chiban_field="chibanstri",
         town_code_field="azacode",
+        published_rows=12594,
     ),
 )
 
