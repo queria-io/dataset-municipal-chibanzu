@@ -13,6 +13,7 @@ from tempfile import TemporaryFile
 from urllib.request import Request
 from zipfile import ZipFile
 
+import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 from pyproj import CRS, Transformer
@@ -53,6 +54,7 @@ SOURCE_SCHEMA = pa.schema([
     ("distribution_terms_url", pa.string()),
     ("terms_asset_sha256", pa.string()),
 ])
+PUBLISHED = "https://data.queria.io/datasets/queria/municipal_chibanzu"
 LOGGER = logging.getLogger(__name__)
 MAX_ARCHIVE_BYTES = 192 * 1024 * 1024
 MAX_MEMBER_BYTES = 512 * 1024 * 1024
@@ -188,13 +190,52 @@ def checked_archive(source: Source, directory: Path) -> tuple[Path, str]:
     return archive, digest
 
 
+def published_catalog() -> duckdb.DuckDBPyConnection:
+    """公開中のこのデータセットを `published` という名前で開く。"""
+    connection = duckdb.connect(config={"custom_user_agent": os.getenv("QUERIA_USER_AGENT", "")})
+    for extension in ("httpfs", "ducklake", "spatial"):
+        connection.install_extension(extension)
+        connection.load_extension(extension)
+    connection.execute(
+        f"ATTACH 'ducklake:{PUBLISHED}/metadata.db' AS published "
+        f"(READ_ONLY, DATA_PATH '{PUBLISHED}/tables/', OVERRIDE_DATA_PATH true)"
+    )
+    return connection
+
+
+def read_published(source: Source, connection: duckdb.DuckDBPyConnection) -> tuple[list[dict], datetime]:
+    """公開中の表から、原典の画地と取得日時を読む。宣言した原典と違うか、画地が足りなければ止める。"""
+    origin = connection.execute(
+        "SELECT sha256, epoch_us(fetched_at) FROM published.main.source WHERE source_id = ?", [source.city_code]
+    ).fetchall()
+    if [digest for digest, _ in origin] != [source.sha256]:
+        raise ValueError(f"{source.title}: published source differs from the source definition")
+    cursor = connection.execute(
+        """
+        SELECT source_id, source_row::BIGINT AS source_row, city_code, town_code, town_name, chiban,
+               st_aswkb(geometry)::BLOB AS geometry_wkb
+        FROM published.main.parcel WHERE source_id = ? ORDER BY source_row
+        """,
+        [source.city_code],
+    )
+    rows = [dict(zip(PARCEL_SCHEMA.names, row, strict=True)) for row in cursor.fetchall()]
+    if len(rows) != source.published_rows:
+        raise ValueError(f"{source.title}: expected {source.published_rows} published parcels, found {len(rows)}")
+    return rows, datetime.fromtimestamp(origin[0][1] / 1_000_000, timezone.utc)
+
+
 def write_staging(directory: Path, input_sources: tuple[Source, ...] = SOURCES) -> None:
     sources = []
     with pq.ParquetWriter(directory / "parcel.parquet", PARCEL_SCHEMA) as parcels:
         for source in input_sources:
-            archive, digest = checked_archive(source, directory)
-            fetched_at = datetime.fromtimestamp(archive.stat().st_mtime, timezone.utc)
-            records = read_source(source, archive)
+            if source.published_rows:
+                with published_catalog() as connection:
+                    kept, fetched_at = read_published(source, connection)
+                records, digest = iter(kept), source.sha256
+            else:
+                archive, digest = checked_archive(source, directory)
+                fetched_at = datetime.fromtimestamp(archive.stat().st_mtime, timezone.utc)
+                records = read_source(source, archive)
             count = missing = 0
             while rows := list(islice(records, ROWS_PER_BATCH)):
                 parcels.write_table(pa.Table.from_pylist(rows, schema=PARCEL_SCHEMA))
@@ -205,6 +246,11 @@ def write_staging(directory: Path, input_sources: tuple[Source, ...] = SOURCES) 
             processing = "筆ポリゴンを抽出し、自己交差等のある形状を修正して経緯度に変換。"
             if source.distribution_page_url:
                 processing = "国土交通省が共通仕様に変換した試作データを、Queriaが加工して作成。大字名と小字名を連結。" + processing
+            if source.published_rows:
+                processing += (
+                    f"このファイルは配布が終わったため、{source.reference_date}時点の画地を"
+                    "このデータセットの前のバージョンから引き継いで収録。"
+                )
             sources.append({
                 "source_id": source.city_code,
                 "city_code": source.city_code,
