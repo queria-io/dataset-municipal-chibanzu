@@ -10,12 +10,19 @@ description: |-
 
   main.parcel_match は、法務省の登記所備付地図（Queria の geospatial）で任意座標系の筆に、町字と地番で 1 対 1 に対応する自治体地番図の区画を結びます。形は自治体の参考図のもので、法務省の地図の形ではありません。
 topics:
-  - 地番図
-  - 地番現況図
-  - 地番
-  - 町字
-  - 土地
-  - 地図
+  ja:
+    - 地番図
+    - 地番現況図
+    - 地番
+    - 町字
+    - 土地
+    - 地図
+  en:
+    - parcel maps
+    - lot numbers
+    - towns
+    - land
+    - maps
 homepage: https://github.com/queria-io/dataset-municipal-chibanzu
 language: ja
 
