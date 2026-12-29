@@ -1,0 +1,92 @@
+{
+  "name": "municipal_chibanzu",
+  "title": {
+    "ja": "自治体の地番図",
+    "en": "Municipal parcel number maps"
+  },
+  "description": "自治体が公開した地番図を共通の形式に整えたデータセットです。国立市・奈井江町の直接配布と、京都市など10自治体分の国土交通省「土地境界データ（地番現況図）」試作を収録します。奈井江町は、区画の形を収めたファイルの配布が終わったため、2025年1月1日時点の区画を収録し続けています。\n\n区画の形は各自治体の参考図に由来します。原典、基準日、利用条件、Queria による加工内容は main.source で確認できます。\n\nmain.parcel_match は、法務省の登記所備付地図（Queria の geospatial）で任意座標系の筆に、町字と地番で 1 対 1 に対応する自治体地番図の区画を結びます。形は自治体の参考図のもので、法務省の地図の形ではありません。",
+  "topics": {
+    "ja": [
+      "地番図",
+      "地番現況図",
+      "地番",
+      "町字",
+      "土地",
+      "地図"
+    ],
+    "en": [
+      "parcel maps",
+      "lot numbers",
+      "towns",
+      "land",
+      "maps"
+    ]
+  },
+  "homepage": "https://github.com/queria-io/dataset-municipal-chibanzu",
+  "language": "ja",
+  "licenses": [
+    "CC-BY-4.0",
+    "CC-BY-2.1-JP",
+    "JP-PDL-1.0",
+    {
+      "id": "FUKUYAMA-CC-BY",
+      "title": "福山市が指定するクリエイティブ・コモンズ 表示（版の指定なし）",
+      "url": "https://opendefinition.org/licenses/cc-by/",
+      "commercial_use": true,
+      "attribution_required": true,
+      "share_alike": false
+    }
+  ],
+  "sources": [
+    {
+      "id": "kunitachi",
+      "title": "国立市 地番図の公開について",
+      "url": "https://www.city.kunitachi.tokyo.jp/kurashi/zeikin/3/11887.html"
+    },
+    {
+      "id": "naie",
+      "title": "奈井江町 地番図",
+      "url": "https://www.harp.lg.jp/opendata/dataset/2277.html"
+    },
+    {
+      "id": "mlit",
+      "title": "国土交通省 土地境界データ（地番現況図）試作データ",
+      "url": "https://www.mlit.go.jp/tochi_fudousan_kensetsugyo/tochi_fudousan_kensetsugyo_tk17_000001_00063.html"
+    }
+  ],
+  "contributors": [
+    {
+      "id": "kunitachi",
+      "title": "国立市",
+      "url": "https://www.city.kunitachi.tokyo.jp/",
+      "roles": [
+        "rightsHolder"
+      ]
+    },
+    {
+      "id": "naie",
+      "title": "奈井江町",
+      "url": "https://www.town.naie.hokkaido.jp/",
+      "roles": [
+        "rightsHolder"
+      ]
+    }
+  ],
+  "spatial_coverage": [
+    "JP"
+  ],
+  "annotations": {
+    "queria": {
+      "themes": [
+        "housing_land"
+      ]
+    }
+  },
+  "$schema": "https://fdl.queria.io/schemas/dataset/v1.json",
+  "fdl:id": "01a2b540-140e-77e7-864a-c5c79998e083",
+  "repository": "https://github.com/queria-io/dataset-municipal-chibanzu",
+  "fdl:dbt": {
+    "manifest": "target/manifest.json",
+    "sql": true
+  }
+}
